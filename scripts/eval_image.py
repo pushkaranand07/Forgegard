@@ -105,7 +105,12 @@ def sha256_file(path: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--weights", type=Path, default=ROOT / "weights" / "model_c1.pth")
+    parser.add_argument("--scorer", choices=["imdmodel", "trufor"], default="imdmodel",
+                        help="imdmodel: ELA + CNN (image_processor.tampering_score); "
+                             "trufor: core.pipeline.trufor.analyse")
+    parser.add_argument("--weights", type=Path, help="default: weights/model_c1.pth or weights/trufor.pth.tar")
+    parser.add_argument("--max-mp", type=float,
+                        help="trufor only: downscale images above this many megapixels (default: the setting)")
     parser.add_argument("--out", type=Path, default=ROOT / "eval" / "results")
     parser.add_argument("--split", help="only evaluate rows whose split column has this value")
     args = parser.parse_args()
@@ -115,8 +120,17 @@ def main() -> int:
     django.setup()
     import torch
 
-    from core.pipeline import ela, image_processor
+    from core.pipeline import ela, image_processor, trufor
     from core.pipeline.safe_image import open_untrusted
+
+    if args.weights is None:
+        args.weights = ROOT / "weights" / ("trufor.pth.tar" if args.scorer == "trufor" else "model_c1.pth")
+    max_pixels = int(args.max_mp * 1_000_000) if args.max_mp else None
+
+    def score(img):
+        if args.scorer == "trufor":
+            return trufor.analyse(img, str(args.weights), torch.device("cpu"), max_pixels=max_pixels).score
+        return image_processor.tampering_score(img, str(args.weights), torch.device("cpu"))
 
     with (args.data / "labels.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -125,14 +139,13 @@ def main() -> int:
         if not rows:
             print(f"No rows with split={args.split!r}", file=sys.stderr)
             return 1
-    dataset = args.data.name + (f"-{args.split}" if args.split else "")
-    device = torch.device("cpu")
+    dataset = args.data.name + (f"-{args.split}" if args.split else "") + (f"-max{args.max_mp:g}mp" if args.max_mp else "")
 
     model_scores, baseline_scores, labels, variants = [], [], [], []
     for row in rows:
         path = args.data / row["file"]
         img = open_untrusted(path, path.suffix.lstrip(".")).convert("RGB")
-        model_scores.append(image_processor.tampering_score(img, str(args.weights), device))
+        model_scores.append(score(img))
         baseline_scores.append(ela.mean_ela(img))
         labels.append(int(row["label"]))
         variants.append(row.get("variant", "all").rsplit("_", 1)[-1] if row.get("variant") else "all")

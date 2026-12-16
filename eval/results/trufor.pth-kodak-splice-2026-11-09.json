@@ -1,0 +1,40 @@
+{
+  "dataset": "kodak-splice",
+  "n_images": 96,
+  "n_tampered": 48,
+  "weights": "trufor.pth.tar",
+  "weights_sha256": "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844",
+  "date": "2026-11-09",
+  "model": {
+    "auc": 1.0,
+    "auc_95ci": [
+      1.0,
+      1.0
+    ],
+    "balanced_accuracy_at_0.5": 0.9375,
+    "balanced_accuracy_best_threshold_optimistic": 1.0,
+    "best_threshold": 0.8308126926422119,
+    "by_variant_auc": {
+      "double": 1.0,
+      "single": 1.0
+    },
+    "ece": 0.09335736980816971,
+    "mean_score_authentic": 0.23353208329839012,
+    "mean_score_tampered": 0.9951173985997835
+  },
+  "baseline_mean_ela": {
+    "auc": 0.56640625,
+    "auc_95ci": [
+      0.44797455533596836,
+      0.6860880834565044
+    ],
+    "balanced_accuracy_best_threshold_optimistic": 0.5833333333333334,
+    "best_threshold": 0.022600144147872925,
+    "by_variant_auc": {
+      "double": 0.6475694444444444,
+      "single": 0.5399305555555556
+    }
+  },
+  "validation_rule": "model AUC 95% CI lower bound > max(0.5, baseline AUC)",
+  "model_clearly_beats_baseline": true
+}

@@ -29,6 +29,22 @@
       "format": "upstream checkpoint {epoch, state_dict, bce_best}",
       "source": "https://github.com/selimsef/dfdc_deepfake_challenge/releases/tag/0.0.1 (asset final_777_DeepFakeClassifier_tf_efficientnet_b7_ns_0_29, byte-identical, verified by SHA-256 on 2026-11-07)",
       "url": "https://github.com/selimsef/dfdc_deepfake_challenge/releases/download/0.0.1/final_777_DeepFakeClassifier_tf_efficientnet_b7_ns_0_29"
+    },
+    "trufor.pth.tar": {
+      "kind": "image",
+      "name": "TruFor (Guillaro et al., CVPR 2023)",
+      "sha256": "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844",
+      "format": "upstream checkpoint {state_dict, optimizer, ...}; loaded with weights_only=True",
+      "source": "https://github.com/grip-unina/TruFor (GRIP-UNINA, nonprofit licence); weights from the authors' release",
+      "url": null,
+      "archive": {
+        "url": "https://www.grip.unina.it/download/prog/TruFor/TruFor_weights.zip",
+        "member": "weights/trufor.pth.tar",
+        "md5": "7bee48f3476c75616c3c5721ab256ff8",
+        "sha256": "953f1f7eda0dd2c5ece322ae9c185ba1079c1265aa5fdf319ef5a20604d206d8"
+      },
+      "validated": false,
+      "evaluation": "Pending: Kodak splice set and Columbia (docs/eval.md)."
     }
   }
 }

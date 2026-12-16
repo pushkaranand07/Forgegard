@@ -277,6 +277,9 @@ FORGEGUARD_SPOOL_DIR = env_str('FORGEGUARD_SPOOL_DIR', os.path.join(FORGEGUARD_T
 
 # Directory holding model_c1.pth and deepfake_detector_b7.pth
 FORGEGUARD_WEIGHTS_DIR = env_str('FORGEGUARD_WEIGHTS_DIR', os.path.join(BASE_DIR, 'weights'))
+# TruFor runs at native resolution; larger images are downscaled to this many megapixels
+# first (CPU cost grows faster than the pixel count; see core/pipeline/trufor.py).
+FORGEGUARD_TRUFOR_MAX_MP = float(os.getenv('FORGEGUARD_TRUFOR_MAX_MP', '1.0'))
 
 # Django buffers uploads above this size to disk instead of memory
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
